@@ -8,47 +8,41 @@ public class Main {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
         StringBuilder sb = new StringBuilder();
+
         int n = Integer.parseInt(st.nextToken());
         int k = Integer.parseInt(st.nextToken());
         int m = Integer.parseInt(st.nextToken());
+
         Deque<Integer> deque = new ArrayDeque<>();
-        for (int i = k+1; i <= n; i++) {
-            deque.add(i);
+
+        for (int i = 1; i <= n; i++) {
+            deque.addLast(i);
         }
-        for (int i = 1; i < k; i++) {
-            deque.add(i);
-        }
+
+        boolean reverse = false;
         int count = 0;
-        boolean flag = false; // false -> right, true -> left
-        int flagCount = 1;
-        if(flagCount == m) {
-            flag = !flag;
-            flagCount = 0;
-        }
-        sb.append(k).append("\n");
-        while(!deque.isEmpty()){
-            count++;
-            if(count == k){
-                count = 0;
-                if(!flag){
-                    sb.append(deque.removeFirst()).append("\n");
-                } else {
-                    sb.append(deque.removeLast()).append("\n");
-                }
-                flagCount++;
-                if(flagCount == m){
-                    flag = !flag;
-                    flagCount = 0;
-                }
-            } else {
-                if(!flag){
+
+        while (!deque.isEmpty()) {
+            int move = (k - 1) % deque.size();
+
+            if (!reverse) {
+                for (int i = 0; i < move; i++) {
                     deque.addLast(deque.removeFirst());
-                } else {
+                }
+                sb.append(deque.removeFirst()).append('\n');
+            } else {
+                for (int i = 0; i < move; i++) {
                     deque.addFirst(deque.removeLast());
                 }
+                sb.append(deque.removeLast()).append('\n');
             }
 
+            if (++count == m) {
+                reverse = !reverse;
+                count = 0;
+            }
         }
-        System.out.println(sb);
+
+        System.out.print(sb);
     }
 }
