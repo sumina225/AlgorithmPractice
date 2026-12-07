@@ -4,37 +4,55 @@ import java.io.InputStreamReader;
 import java.util.StringTokenizer;
 
 public class Main {
+    static final int PICK = 6;
     static int n;
     static int[] arr;
+    static int[] selected = new int[PICK];
     static StringBuilder sb = new StringBuilder();
+
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        StringTokenizer st;
-        while(true) {
-            st = new StringTokenizer(br.readLine());
+        boolean first = true;
+
+        while (true) {
+            StringTokenizer st = new StringTokenizer(br.readLine());
             n = Integer.parseInt(st.nextToken());
-            if(n == 0) break;
+
+            if (n == 0) {
+                break;
+            }
+
             arr = new int[n];
-            for(int i = 0; i < n; i++) {
+            for (int i = 0; i < n; i++) {
                 arr[i] = Integer.parseInt(st.nextToken());
             }
-            dfs(0, 0, new int[6]);
-            sb.append("\n");
+
+            if (!first) {
+                sb.append('\n');
+            }
+            first = false;
+
+            dfs(0, 0);
+            System.out.print(sb);
+            sb.setLength(0);
         }
-        System.out.println(sb);
     }
 
-    static void dfs(int depth, int index, int[] a) {
-        if(depth == 6){
-            for(int i = 0; i < 6; i++) {
-                sb.append(a[i]).append(" ");
+    static void dfs(int depth, int index) {
+        if (depth == PICK) {
+            sb.append(selected[0]);
+            for (int i = 1; i < PICK; i++) {
+                sb.append(' ').append(selected[i]);
             }
-            sb.append("\n");
+            sb.append('\n');
             return;
         }
-        for(int i = index; i < n; i++) {
-            a[depth] = arr[i];
-            dfs(depth + 1, i + 1, a);
+
+        int needed = PICK - depth;
+
+        for (int i = index; i <= n - needed; i++) {
+            selected[depth] = arr[i];
+            dfs(depth + 1, i + 1);
         }
     }
 }
