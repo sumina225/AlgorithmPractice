@@ -22,44 +22,51 @@ public class Main {
                 arr[i][j] = Integer.parseInt(st.nextToken());
             }
         }
-        func(0, 0);
+        func(0, 0,0);
         System.out.println(min);
 
     }
 
-    static void func(int sum, int count){
-        if(count == 3){
+    static void func(int start, int sum, int count) {
+        if (count == 3) {
             min = Math.min(min, sum);
             return;
         }
-        for(int i = 1; i < n-1; i++){
-            for(int j = 1; j < n-1; j++){
-                boolean flag = true;
-                for(int k = 0; k < 5; k++){
-                    int nr = i + dr[k];
-                    int nc = j + dc[k];
-                    if(visited[nr][nc]){
-                        flag = false;
-                        break;
-                    }
+
+        int width = n - 2;
+        int size = width * width;
+
+        for (int index = start; index < size; index++) {
+            int row = index / width + 1;
+            int col = index % width + 1;
+
+            int cost = 0;
+            boolean canPlant = true;
+
+            for (int k = 0; k < 5; k++) {
+                int nr = row + dr[k];
+                int nc = col + dc[k];
+
+                if (visited[nr][nc]) {
+                    canPlant = false;
+                    break;
                 }
-                if(flag){
-                    int plus = 0;
-                    for(int k = 0; k < 5; k++){
-                        int nr = i + dr[k];
-                        int nc = j + dc[k];
-                        plus += arr[nr][nc];
-                        if(!visited[nr][nc]){
-                            visited[nr][nc] = true;
-                        }
-                    }
-                    func(sum + plus, count+1);
-                    for(int k = 0; k < 5; k++){
-                        int nr = i + dr[k];
-                        int nc = j + dc[k];
-                        visited[nr][nc] = false;
-                    }
-                }
+
+                cost += arr[nr][nc];
+            }
+
+            if (!canPlant) {
+                continue;
+            }
+
+            for (int k = 0; k < 5; k++) {
+                visited[row + dr[k]][col + dc[k]] = true;
+            }
+
+            func(index + 1, sum + cost, count + 1);
+
+            for (int k = 0; k < 5; k++) {
+                visited[row + dr[k]][col + dc[k]] = false;
             }
         }
     }
