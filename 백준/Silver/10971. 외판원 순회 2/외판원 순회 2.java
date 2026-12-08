@@ -1,53 +1,53 @@
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.Arrays;
 import java.util.StringTokenizer;
 
 public class Main {
     static int n;
-    static int m;
-    static int[][] arr;
+    static int[][] cost;
     static boolean[] visited;
     static int min = Integer.MAX_VALUE;
-    static StringBuilder sb = new StringBuilder();
+
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+
         n = Integer.parseInt(br.readLine());
-        arr = new int[n][n];
+        cost = new int[n][n];
         visited = new boolean[n];
-        StringTokenizer st;
+
         for (int i = 0; i < n; i++) {
-            st = new StringTokenizer(br.readLine());
-            for(int j = 0; j < n; j++){
-                arr[i][j] = Integer.parseInt(st.nextToken());
+            StringTokenizer st = new StringTokenizer(br.readLine());
+            for (int j = 0; j < n; j++) {
+                cost[i][j] = Integer.parseInt(st.nextToken());
             }
         }
-        for(int i = 0; i < n; i++){
-            visited[i] = true;
-            func(i, i, 0, 0);
-            visited[i] = false;
-        }
+
+        visited[0] = true;
+        dfs(0, 0, 0);
         System.out.println(min);
     }
 
-    static void func(int start, int index, int depth, int sum){
-        if(depth == n-1) {
-            if(arr[index][start] == 0){
-                return;
-            }
-            min = Math.min(min, sum + arr[index][start]);
+    static void dfs(int current, int depth, int sum) {
+        if (sum >= min) {
             return;
         }
-        if(sum > min){
+
+        if (depth == n - 1) {
+            if (cost[current][0] != 0) {
+                min = Math.min(min, sum + cost[current][0]);
+            }
             return;
         }
-        for(int i = 0; i < n; i++){
-            if(!visited[i] && arr[index][i] != 0){
-                visited[i] = true;
-                func(start, i, depth+1, sum+arr[index][i]);
-                visited[i] = false;
+
+        for (int next = 1; next < n; next++) {
+            if (visited[next] || cost[current][next] == 0) {
+                continue;
             }
+
+            visited[next] = true;
+            dfs(next, depth + 1, sum + cost[current][next]);
+            visited[next] = false;
         }
     }
 }
