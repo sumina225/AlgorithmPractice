@@ -1,59 +1,72 @@
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.Arrays;
 import java.util.StringTokenizer;
 
 public class Main {
-    static int n;
     static int[] arr;
-    static int[] cal;
-    static int max = Integer.MIN_VALUE;
-    static int min = Integer.MAX_VALUE;
+    static int[] used = new int[4];
+    static int[][][][][] memo;
+
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        n = Integer.parseInt(br.readLine());
-        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(br.readLine());
+
         arr = new int[n];
-        for(int i=0;i<n;i++) {
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        for (int i = 0; i < n; i++) {
             arr[i] = Integer.parseInt(st.nextToken());
         }
-        cal = new int[4];
+
         st = new StringTokenizer(br.readLine());
-        for(int i=0;i<4;i++) {
-            cal[i] = Integer.parseInt(st.nextToken());
+        for (int i = 0; i < 4; i++) {
+            used[i] = Integer.parseInt(st.nextToken());
         }
-        func(1, arr[0]);
-        System.out.println(max + "\n" + min);
 
+        memo = new int[used[0] + 1][used[1] + 1][used[2] + 1][used[3] + 1][];
+        memo[0][0][0][0] = new int[]{arr[0], arr[0]};
+
+        int[] result = solve(n - 1);
+        System.out.println(result[1] + "\n" + result[0]);
     }
 
-    static void func(int depth, int sum){
-        if(depth == n){
-            max = Math.max(max, sum);
-            min = Math.min(min, sum);
-            return;
+    static int[] solve(int lastIndex) {
+        int[] cached = memo[used[0]][used[1]][used[2]][used[3]];
+        if (cached != null) {
+            return cached;
         }
-        if(cal[0] != 0){
-            cal[0]--;
-            func(depth+1, sum + arr[depth]);
-            cal[0]++;
+
+        int min = Integer.MAX_VALUE;
+        int max = Integer.MIN_VALUE;
+
+        for (int op = 0; op < 4; op++) {
+            if (used[op] == 0) {
+                continue;
+            }
+
+            used[op]--;
+            int[] prev = solve(lastIndex - 1);
+            used[op]++;
+
+            min = Math.min(min, calculate(prev[0], arr[lastIndex], op));
+            max = Math.max(max, calculate(prev[1], arr[lastIndex], op));
         }
-        if(cal[1] != 0){
-            cal[1]--;
-            func(depth+1, sum - arr[depth]);
-            cal[1]++;
-        }
-        if(cal[2] != 0){
-            cal[2]--;
-            func(depth+1, sum * arr[depth]);
-            cal[2]++;
-        }
-        if(cal[3] != 0){
-            cal[3]--;
-            func(depth+1, sum / arr[depth]);
-            cal[3]++;
-        }
+
+        int[] result = {min, max};
+        memo[used[0]][used[1]][used[2]][used[3]] = result;
+        return result;
     }
 
+    static int calculate(int left, int right, int op) {
+        switch (op) {
+            case 0:
+                return left + right;
+            case 1:
+                return left - right;
+            case 2:
+                return left * right;
+            default:
+                return left / right;
+        }
+    }
 }
