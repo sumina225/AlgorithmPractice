@@ -2,39 +2,55 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Arrays;
-import java.util.StringTokenizer;
 
 public class Main {
-    static String s;
-    static StringBuilder sb = new StringBuilder();
-    static int count = 0;
-    static boolean[] visited;
+    static char[] chars;
+    static int n;
+    static int fullMask;
+    static int[][] memo;
+
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        s = br.readLine();
-        char[] chars = s.toCharArray();
+        chars = br.readLine().toCharArray();
         Arrays.sort(chars);
-        s = new String(chars);
-        visited = new boolean[s.length()];
-        func(0);
-        System.out.println(count);
+
+        n = chars.length;
+        fullMask = (1 << n) - 1;
+        memo = new int[1 << n][n + 1];
+
+        for (int[] row : memo) {
+            Arrays.fill(row, -1);
+        }
+
+        System.out.println(dfs(0, n)); // n은 아직 고른 문자가 없다는 뜻
     }
 
-    static void func(int depth){
-        if(depth == s.length()){
-            count++;
-            return;
+    static int dfs(int usedMask, int last) {
+        if (usedMask == fullMask) {
+            return 1;
         }
+        if (memo[usedMask][last] != -1) {
+            return memo[usedMask][last];
+        }
+
+        int count = 0;
         char prev = '.';
-        for(int i = 0; i < s.length(); i++){
-            if(!visited[i] && s.charAt(i) != prev && (sb.length() == 0 || sb.charAt(sb.length()-1) != s.charAt(i))){
-                visited[i] = true;
-                sb.append(s.charAt(i));
-                func(depth+1);
-                sb.deleteCharAt(sb.length()-1);
-                visited[i] = false;
-                prev = s.charAt(i);
+
+        for (int i = 0; i < n; i++) {
+            int bit = 1 << i;
+            char current = chars[i];
+
+            if ((usedMask & bit) != 0 || current == prev) {
+                continue;
             }
+            if (last != n && chars[last] == current) {
+                continue;
+            }
+
+            count += dfs(usedMask | bit, i);
+            prev = current;
         }
+
+        return memo[usedMask][last] = count;
     }
 }
