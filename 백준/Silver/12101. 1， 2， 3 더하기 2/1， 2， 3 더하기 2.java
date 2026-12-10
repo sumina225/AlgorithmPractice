@@ -1,44 +1,51 @@
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.*;
+import java.util.StringTokenizer;
 
 public class Main {
-    static int n;
-    static int k;
-    static int count = 0;
-    static Deque<Integer> deque = new ArrayDeque<>();
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
-        n = Integer.parseInt(st.nextToken());
-        k = Integer.parseInt(st.nextToken());
-        func(0);
-        if(count < k){
-            System.out.println(-1);
-        }
-    }
 
-    static void func(int sum) {
-        if(count == k) return;
-        if(sum == n){
-            count++;
-            if(count == k) {
-                StringBuilder sb = new StringBuilder();
-                while(!deque.isEmpty()) {
-                    sb.append(deque.pollFirst());
-                    if(!deque.isEmpty()) sb.append("+");
-                }
-                System.out.println(sb);
+        int n = Integer.parseInt(st.nextToken());
+        int k = Integer.parseInt(st.nextToken());
+
+        int[] dp = new int[n + 1];
+        dp[0] = 1;
+
+        for (int sum = 1; sum <= n; sum++) {
+            for (int num = 1; num <= 3 && num <= sum; num++) {
+                dp[sum] += dp[sum - num];
             }
+        }
+
+        if (k > dp[n]) {
+            System.out.println(-1);
             return;
         }
-        for(int i = 1; i <= 3; i++){
-            if(sum + i <= n){
-                deque.addLast(i);
-                func(sum + i);
-                deque.pollLast();
+
+        StringBuilder sb = new StringBuilder();
+        int remaining = n;
+
+        while (remaining > 0) {
+            for (int num = 1; num <= 3 && num <= remaining; num++) {
+                int ways = dp[remaining - num];
+
+                if (k > ways) {
+                    k -= ways;
+                    continue;
+                }
+
+                if (sb.length() > 0) {
+                    sb.append('+');
+                }
+                sb.append(num);
+                remaining -= num;
+                break;
             }
         }
+
+        System.out.println(sb);
     }
 }
