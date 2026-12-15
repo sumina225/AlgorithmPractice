@@ -19,22 +19,30 @@ public class Main {
                 }
             }
         }
-        for(int tc = 0; tc < t; tc++){
-            int[][] arr2 = new int[list.size()][2];
+        for (int tc = 0; tc < t; tc++) {
             int n = Integer.parseInt(br.readLine());
-            for(int i = 0; i < list.size(); i++){
-                arr2[i][0] = list.get(i);
-            }
-            for(int i = 0; i < arr2.length; i++){
-                while(n%list.get(i) == 0){
-                    n /= list.get(i);
-                    arr2[i][1]++;
+
+            for (int prime : list) {
+                if (prime * prime > n) {
+                    break;
+                }
+
+                int count = 0;
+                while (n % prime == 0) {
+                    n /= prime;
+                    count++;
+                }
+
+                if (count > 0) {
+                    sb.append(prime).append(' ').append(count).append('\n');
                 }
             }
-            for(int i = 0; i < arr2.length; i++){
-                if(arr2[i][1] > 0) sb.append(arr2[i][0]).append(" ").append(arr2[i][1]).append("\n");
+
+            if (n > 1) {
+                sb.append(n).append(' ').append(1).append('\n');
             }
         }
-        System.out.println(sb);
+
+        System.out.print(sb);
     }
 }
