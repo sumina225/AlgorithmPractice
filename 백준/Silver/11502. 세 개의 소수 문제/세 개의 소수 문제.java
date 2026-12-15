@@ -2,56 +2,60 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.StringTokenizer;
 
 public class Main {
-    static boolean flag;
-    static int[] selected = new int[3];
-    static List<Integer> list;
-    static int k;
-    static StringBuilder sb = new StringBuilder();
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringBuilder sb = new StringBuilder();
+
         int t = Integer.parseInt(br.readLine());
-        boolean[] arr = new boolean[1000];
-        for(int i = 2; i < 1000; i++){
-            if(arr[i]) continue;
-            for(int j = i*2; j < 1000; j+=i){
-                arr[j] = true;
+        int limit = 1000;
+        boolean[] isComposite = new boolean[limit];
+
+        for (int i = 2; i * i < limit; i++) {
+            if (isComposite[i]) continue;
+
+            for (int j = i * i; j < limit; j += i) {
+                isComposite[j] = true;
             }
         }
-        list = new ArrayList<>();
-        for(int i = 2; i < 1000; i++){
-            if(!arr[i]) list.add(i);
+
+        List<Integer> primes = new ArrayList<>();
+        for (int i = 2; i < limit; i++) {
+            if (!isComposite[i]) {
+                primes.add(i);
+            }
         }
-        for(int tc = 0; tc < t; tc++){
-            k = Integer.parseInt(br.readLine());
-            flag = false;
-            func(0, 0);
-            if(!flag) sb.append("0\n");
+
+        for (int tc = 0; tc < t; tc++) {
+            int k = Integer.parseInt(br.readLine());
+            appendAnswer(k, primes, isComposite, sb);
         }
-        System.out.println(sb);
+
+        System.out.print(sb);
     }
 
-    static void func(int depth, int sum) {
-        if(depth == 3){
-            if(sum == k){
-                flag = true;
-                for(int i = 0; i < 3; i++){
-                    sb.append(selected[i]).append(" ");
+    static void appendAnswer(int k, List<Integer> primes,
+                             boolean[] isComposite, StringBuilder sb) {
+        for (int i = 0; i < primes.size(); i++) {
+            int a = primes.get(i);
+
+            for (int j = i; j < primes.size(); j++) {
+                int b = primes.get(j);
+                int c = k - a - b;
+
+                if (c < b) break;
+
+                if (!isComposite[c]) {
+                    sb.append(a).append(' ')
+                            .append(b).append(' ')
+                            .append(c).append('\n');
+                    return;
                 }
-                sb.append("\n");
-            }
-            return;
-        }
-        for(int i = 0; i < list.size(); i++){
-            if(!flag){
-                selected[depth] = list.get(i);
-                func(depth+1, sum+selected[depth]);
             }
         }
-    }
 
+        sb.append(0).append('\n');
+    }
 }
