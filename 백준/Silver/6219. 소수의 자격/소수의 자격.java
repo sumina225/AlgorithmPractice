@@ -11,9 +11,9 @@ public class Main {
         int b = Integer.parseInt(st.nextToken());
         int d = Integer.parseInt(st.nextToken());
         boolean[] arr = new boolean[b+1];
-        for (int i = 2; i <= b; i++) {
+        for (int i = 2; i*i <= b; i++) {
             if(!arr[i]){
-                for(int j = i*2; j <= b; j+=i){
+                for(int j = i*i; j <= b; j+=i){
                     arr[j] = true;
                 }
             }
