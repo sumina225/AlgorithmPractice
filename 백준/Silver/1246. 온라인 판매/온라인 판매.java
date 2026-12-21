@@ -8,25 +8,31 @@ public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
+
         int n = Integer.parseInt(st.nextToken());
         int m = Integer.parseInt(st.nextToken());
-        int[] arr = new int[1000001];
+
+        int[] arr = new int[m];
+
         for (int i = 0; i < m; i++) {
-            int num = Integer.parseInt(br.readLine());
-            for(int j = 1; j <= num; j++) {
-                arr[j] += j;
-            }
+            arr[i] = Integer.parseInt(br.readLine());
         }
+
+        Arrays.sort(arr);
+
         int ans = 0;
         int max = 0;
-        for(int i = 1; i < 1000001; i++) {
-            if(arr[i] == 0) break;
-            if(arr[i] > max){
-                max = Math.min(arr[i], i*n);
-                ans = i;
+
+        for (int i = 0; i < m; i++) {
+            int count = Math.min(n, m - i);
+            int sum = arr[i] * count;
+
+            if (sum > max) {
+                max = sum;
+                ans = arr[i];
             }
         }
-        System.out.println(ans + " " + max);
 
+        System.out.println(ans + " " + max);
     }
 }
