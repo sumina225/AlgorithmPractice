@@ -1,6 +1,8 @@
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.StringTokenizer;
 
 public class Main {
@@ -8,36 +10,38 @@ public class Main {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         int t = Integer.parseInt(br.readLine());
         StringBuilder sb = new StringBuilder();
-        for(int tc = 0; tc < t; tc++){
+
+        for (int tc = 0; tc < t; tc++) {
             int n = Integer.parseInt(br.readLine());
+
             StringTokenizer st = new StringTokenizer(br.readLine());
             String[] arr = new String[n];
-            for(int i = 0; i < n; i++){
+
+            for (int i = 0; i < n; i++) {
                 arr[i] = st.nextToken();
             }
+
             st = new StringTokenizer(br.readLine());
-            String[] arr2 = new String[n];
-            for(int i = 0; i < n; i++){
-                arr2[i] = st.nextToken();
+            Map<String, Integer> map = new HashMap<>();
+
+            for (int i = 0; i < n; i++) {
+                map.put(st.nextToken(), i);
             }
-            int[] change = new int[n];
-            for(int i = 0; i < n; i++){
-                for(int j = 0; j < n; j++){
-                    if(arr[i].equals(arr2[j])){
-                        change[i] = j;
-                    }
-                }
-            }
+
             st = new StringTokenizer(br.readLine());
             String[] arr3 = new String[n];
-            for(int i = 0; i < n; i++){
+
+            for (int i = 0; i < n; i++) {
                 arr3[i] = st.nextToken();
             }
-            for(int i = 0; i < n; i++){
-                sb.append(arr3[change[i]] + " ");
+
+            for (int i = 0; i < n; i++) {
+                sb.append(arr3[map.get(arr[i])]).append(" ");
             }
+
             sb.append("\n");
         }
-        System.out.println(sb);
+
+        System.out.print(sb);
     }
 }
