@@ -6,35 +6,36 @@ public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         String s = br.readLine();
+
         int[] arr = new int[26];
-        for(int i = 0; i < s.length(); i++) {
+
+        for (int i = 0; i < s.length(); i++) {
             arr[s.charAt(i) - 'A']++;
         }
-        char[] c = new char[s.length()];
+
+        int odd = 0;
+        char[] ans = new char[s.length()];
         int left = 0;
         int right = s.length() - 1;
-        int idx = 0;
-        while(left < right && idx < 26) {
-            if(arr[idx] >= 2){
-                c[left++] = (char)('A' + idx);
-                c[right--] = (char)('A' + idx);
-                arr[idx] -= 2;
-            } else {
-                idx++;
-            }
-        }
-        if(left < right) {
-            System.out.println("I'm Sorry Hansoo");
-            return;
-        }
-        if(s.length() % 2 == 1){
-            for(int i = 0; i < 26; i++){
-                if(arr[i] == 1) {
-                    c[s.length() / 2] = (char)('A' + i);
-                    break;
+
+        for (int i = 0; i < 26; i++) {
+            if (arr[i] % 2 == 1) {
+                odd++;
+
+                if (odd > 1) {
+                    System.out.println("I'm Sorry Hansoo");
+                    return;
                 }
+
+                ans[s.length() / 2] = (char) ('A' + i);
+            }
+
+            for (int j = 0; j < arr[i] / 2; j++) {
+                ans[left++] = (char) ('A' + i);
+                ans[right--] = (char) ('A' + i);
             }
         }
-        System.out.println(new String(c));
+
+        System.out.println(new String(ans));
     }
 }
