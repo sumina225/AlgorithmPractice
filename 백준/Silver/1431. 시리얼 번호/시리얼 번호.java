@@ -2,39 +2,53 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Arrays;
-import java.util.Collections;
 
 public class Main {
+    static class Serial {
+        String s;
+        int sum;
+
+        Serial(String s) {
+            this.s = s;
+
+            for (int i = 0; i < s.length(); i++) {
+                char c = s.charAt(i);
+
+                if (c >= '0' && c <= '9') {
+                    sum += c - '0';
+                }
+            }
+        }
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+
         int n = Integer.parseInt(br.readLine());
-        String[] arr = new String[n];
+        Serial[] arr = new Serial[n];
+
         for (int i = 0; i < n; i++) {
-            arr[i] = br.readLine();
+            arr[i] = new Serial(br.readLine());
         }
+
         Arrays.sort(arr, (a, b) -> {
-            if(a.length() != b.length()){
-                return a.length() - b.length();
+            if (a.s.length() != b.s.length()) {
+                return a.s.length() - b.s.length();
             }
-            int aSum = 0;
-            int bSum = 0;
-            for(int i = 0; i < a.length(); i++){
-                if(a.charAt(i) >= '0' && a.charAt(i) <= '9'){
-                    aSum += a.charAt(i) - '0';
-                }
-                if(b.charAt(i) >= '0' && b.charAt(i) <= '9'){
-                    bSum += b.charAt(i) - '0';
-                }
+
+            if (a.sum != b.sum) {
+                return a.sum - b.sum;
             }
-            if(aSum != bSum){
-                return aSum - bSum;
-            }
-            return a.compareTo(b);
+
+            return a.s.compareTo(b.s);
         });
+
         StringBuilder sb = new StringBuilder();
-        for(String s : arr){
-            sb.append(s).append("\n");
+
+        for (Serial serial : arr) {
+            sb.append(serial.s).append("\n");
         }
-        System.out.println(sb);
+
+        System.out.print(sb);
     }
 }
