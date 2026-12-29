@@ -1,75 +1,74 @@
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.*;
+import java.util.Arrays;
+import java.util.StringTokenizer;
 
 public class Main {
 
-    static class Pair {
-        boolean state;
-        int time;
-        Pair(boolean state, int time) {
-            this.state = state;
-            this.time = time;
-        }
-    }
+    static int r, c;
+    static int[] dr = {-1, 1, 0, 0};
+    static int[] dc = {0, 0, -1, 1};
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
-        int r = Integer.parseInt(st.nextToken());
-        int c = Integer.parseInt(st.nextToken());
+
+        r = Integer.parseInt(st.nextToken());
+        c = Integer.parseInt(st.nextToken());
         int n = Integer.parseInt(st.nextToken());
-        Pair[][] p = new Pair[r][c];
-        for (int i = 0; i < r; i++) {
-            String s = br.readLine();
-            for (int j = 0; j < c; j++) {
-                p[i][j] = new Pair(s.charAt(j) == 'O', 0);
-            }
+
+        char[][] arr = new char[r][c];
+
+        for(int i = 0; i < r; i++){
+            arr[i] = br.readLine().toCharArray();
         }
-        int[] dr = {-1, 1, 0, 0};
-        int[] dc = {0, 0, -1, 1};
-        for(int i = 2; i <= n; i++){
-            if(i % 2 == 0) {
-                for(int j = 0; j < r; j++) {
-                    for(int k = 0; k < c; k++) {
-                        if(!p[j][k].state) {
-                            p[j][k].state = true;
-                            p[j][k].time = i;
-                        }
-                    }
-                }
-            } else {
-                List<int[]> list = new ArrayList<>();
-                for(int j = 0; j < r; j++){
-                    for(int k = 0; k < c; k++) {
-                        if(p[j][k].state && i - p[j][k].time == 3) {
-                            list.add(new int[]{j, k});
-                            for(int l = 0; l < 4; l++) {
-                                int nr = j + dr[l];
-                                int nc = k + dc[l];
-                                if(nr >= 0 && nr < r && nc >= 0 && nc < c) {
-                                    list.add(new int[]{nr, nc});
-                                }
-                            }
-                        }
-                    }
-                }
-                for(int[] l : list) {
-                    p[l[0]][l[1]].state = false;
-                    p[l[0]][l[1]].time = 0;
-                }
+
+        if(n == 1){
+
+        } else if(n % 2 == 0){
+            for(int i = 0; i < r; i++){
+                Arrays.fill(arr[i], 'O');
             }
+        } else if(n % 4 == 3){
+            arr = explode(arr);
+        } else {
+            arr = explode(explode(arr));
         }
+
         StringBuilder sb = new StringBuilder();
-        for(int i = 0; i < r; i++) {
-            for(int j = 0; j < c; j++) {
-                sb.append(p[i][j].state ? "O" : ".");
-            }
-            sb.append("\n");
+
+        for(int i = 0; i < r; i++){
+            sb.append(arr[i]).append("\n");
         }
-        System.out.println(sb);
 
+        System.out.print(sb);
+    }
 
+    static char[][] explode(char[][] arr){
+        char[][] next = new char[r][c];
+
+        for(int i = 0; i < r; i++){
+            Arrays.fill(next[i], 'O');
+        }
+
+        for(int i = 0; i < r; i++){
+            for(int j = 0; j < c; j++){
+                if(arr[i][j] != 'O') continue;
+
+                next[i][j] = '.';
+
+                for(int k = 0; k < 4; k++){
+                    int nr = i + dr[k];
+                    int nc = j + dc[k];
+
+                    if(nr >= 0 && nr < r && nc >= 0 && nc < c){
+                        next[nr][nc] = '.';
+                    }
+                }
+            }
+        }
+
+        return next;
     }
 }
