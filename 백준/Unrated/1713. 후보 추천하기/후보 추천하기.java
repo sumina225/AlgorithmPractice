@@ -5,10 +5,13 @@ import java.util.*;
 
 public class Main {
 
-    static class Pair{
+    static class Pair {
+        int num;
         int cnt;
         int idx;
-        Pair(int cnt, int idx){
+
+        Pair(int num, int cnt, int idx) {
+            this.num = num;
             this.cnt = cnt;
             this.idx = idx;
         }
@@ -16,46 +19,51 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+
         int n = Integer.parseInt(br.readLine());
         int m = Integer.parseInt(br.readLine());
-        Map<Integer, Pair> map = new HashMap<>();
+
+        Map<Integer, Pair> map = new TreeMap<>();
+
+        TreeSet<Pair> set = new TreeSet<>((a, b) -> {
+            if(a.cnt == b.cnt){
+                return Integer.compare(a.idx, b.idx);
+            }
+            return Integer.compare(a.cnt, b.cnt);
+        });
+
         StringTokenizer st = new StringTokenizer(br.readLine());
+
         for(int i = 0; i < m; i++){
             int num = Integer.parseInt(st.nextToken());
-            int idx = -1;
-            int min = m + 1;
-            int minIdx = -1;
+
             if(map.containsKey(num)){
-                map.get(num).cnt++;
+                Pair p = map.get(num);
+
+                set.remove(p);
+                p.cnt++;
+                set.add(p);
+
                 continue;
             }
-            if(map.size() >= n){
-                for(Map.Entry<Integer, Pair> entry : map.entrySet()){
-                    if(entry.getValue().cnt < min){
-                        min = entry.getValue().cnt;
-                        idx = entry.getKey();
-                        minIdx = entry.getValue().idx;
-                    }else if(entry.getValue().cnt == min && entry.getValue().idx < minIdx){
-                        idx = entry.getKey();
-                        minIdx = entry.getValue().idx;
-                    }
-                }
-                map.remove(idx);
+
+            if(map.size() == n){
+                Pair p = set.pollFirst();
+                map.remove(p.num);
             }
-            map.put(num, new Pair(1, i));
+
+            Pair p = new Pair(num, 1, i);
+
+            map.put(num, p);
+            set.add(p);
         }
-        int[] nums = new int[n];
-        int idx = 0;
-        for(Map.Entry<Integer, Pair> entry : map.entrySet()){
-            nums[idx++] = entry.getKey();
-        }
-        Arrays.sort(nums);
+
         StringBuilder sb = new StringBuilder();
-        for(int num : nums){
-            if(num == 0) continue;
+
+        for(int num : map.keySet()){
             sb.append(num).append(" ");
         }
-        sb.deleteCharAt(sb.length() - 1);
-        System.out.println(sb.toString());
+
+        System.out.println(sb);
     }
 }
