@@ -7,43 +7,52 @@ public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
+
         int n = Integer.parseInt(st.nextToken());
         int m = Integer.parseInt(st.nextToken());
+
         int[] r = new int[n];
-        for (int i = 0; i < n; i++) {
+        int[] w = new int[m + 1];
+        int[] position = new int[m + 1];
+
+        PriorityQueue<Integer> pq = new PriorityQueue<>();
+        Deque<Integer> deque = new ArrayDeque<>();
+
+        for(int i = 0; i < n; i++){
             r[i] = Integer.parseInt(br.readLine());
+            pq.offer(i);
         }
-        int[] w = new int[m];
-        for (int i = 0; i < m; i++) {
+
+        for(int i = 1; i <= m; i++){
             w[i] = Integer.parseInt(br.readLine());
         }
-        int[] now = new int[n];
-        Arrays.fill(now, -1);
-        int sum = 0;
-        Deque<Integer> deque = new ArrayDeque<>();
-        cute : for(int i = 0; i < 2*m; i++){
+
+        long sum = 0;
+
+        for(int i = 0; i < 2 * m; i++){
             int num = Integer.parseInt(br.readLine());
-            if(num < 0){
-                for(int j = 0; j < n; j++){
-                    if(now[j] == (num * - 1) - 1){
-                        now[j] = -1;
-                        if(!deque.isEmpty()){
-                            now[j] = deque.pollFirst() - 1;
-                            sum += r[j] * w[now[j]];
-                        }
-                    }
+
+            if(num > 0){
+                if(pq.isEmpty()){
+                    deque.offerLast(num);
+                } else {
+                    int idx = pq.poll();
+                    position[num] = idx;
+                    sum += (long) r[idx] * w[num];
                 }
-                continue;
-            }
-            for(int j = 0; j < n; j++){
-                if(now[j] == -1){
-                    now[j] = num-1;
-                    sum += r[j] * w[num-1];
-                    continue cute;
+            } else {
+                int idx = position[-num];
+
+                if(deque.isEmpty()){
+                    pq.offer(idx);
+                } else {
+                    int next = deque.pollFirst();
+                    position[next] = idx;
+                    sum += (long) r[idx] * w[next];
                 }
             }
-            deque.addLast(num);
         }
+
         System.out.println(sum);
     }
 }
